@@ -1,22 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
+using Luxor.Controller;
 using Luxor.Services;
 using Luxor.Settings;
 using Luxor.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Luxor.Tools
+namespace Luxor.Tools;
+
+public static class ServiceCollectionExtensions
 {
-    public static class ServiceCollectionExtensions
+    public static void AddCommonServices(this IServiceCollection collection)
     {
-        public static void AddCommonServices(this IServiceCollection collection)
-        {
-            collection.AddTransient<ILuxorServices,LuxorServices>();
-            collection.AddTransient<MainViewModel>();
-            collection.AddTransient<SettingsViewModel>();
-        }
+        collection.AddSingleton(TimeProvider.System);
+        collection.AddSingleton<IDisplayController, WindowsDisplayController>();
+        collection.AddSingleton<IStartupServices>(_ => new StartupServices());
+        collection.AddSingleton(_ => new UserSettingsServices(UserSettingsServices.DefaultPath));
+        collection.AddSingleton<ILuxorServices, LuxorServices>();
+        collection.AddSingleton(provider => new MainViewModel(
+            provider.GetRequiredService<ILuxorServices>(),
+            provider.GetRequiredService<IStartupServices>()));
     }
 }

@@ -1,71 +1,56 @@
-﻿using Newtonsoft.Json;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Text.Json;
 
-namespace Luxor.Settings
+namespace Luxor.Settings;
+
+/// <summary>Reads and writes the settings as a JSON file.</summary>
+public sealed class UserSettingsServices
 {
-    internal class UserSettingsServices
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+    private readonly string _path;
+
+    public UserSettingsServices(string path)
     {
-        private UserSettings _userSettings;
-        public string Export()
+        _path = path;
+    }
+
+    public static string DefaultPath { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Luxor", "config.json");
+
+    /// <returns>The saved settings, or the default ones when the file is missing or not usable.</returns>
+    public UserSettings Load()
+    {
+        try
         {
-            throw new NotImplementedException();
-        }
-
-        public bool Import(string path)
-        {
-            try
+            if (File.Exists(_path)
+                && JsonSerializer.Deserialize<UserSettings>(File.ReadAllText(_path)) is { IsValid: true } settings)
             {
-                var file = File.OpenRead(path);
-                UserSettings importSettings = (UserSettings)JsonConvert.DeserializeObject("zz");
-                _userSettings.Replace(importSettings);
-                return true;
-
-            }
-            catch (Exception ex) {
-                Debug.WriteLine("Import exception, {ex}", ex);
-                return false;
-            }
-
-        }
-
-        /// <summary>
-        /// Save the config in the correct path
-        /// </summary>
-        /// <returns></returns>
-        public bool Save()
-        {
-            try
-            {
-                File.Create(JsonConvert.SerializeObject(_userSettings));
-                return true;
-            }
-            catch (Exception ex) 
-            {
-                Debug.WriteLine("Save exception, {ex}",ex);
-                return false;
+                return settings;
             }
         }
-        /// <summary>
-        /// Define the path, create the folder, delete the old settings in the old folder if exists
-        /// </summary>
-        /// <param name="path"></param>
-        public void Path(string path) 
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            try
-            {
-                File.Delete(path + """\config.json""");
-            }
-            catch (Exception ex) {
-                Debug.WriteLine("Couldn't delete the config, ex {ex}",ex);
-            }
-            _userSettings.Path = path;
-            Save();
+            Trace.TraceWarning($"The settings could not be read, default values are used: {ex.Message}");
+        }
+
+        return new UserSettings();
+    }
+
+    public bool Save(UserSettings settings)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path))!);
+            File.WriteAllText(_path, JsonSerializer.Serialize(settings, JsonOptions));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Trace.TraceWarning($"The settings could not be saved: {ex.Message}");
+            return false;
         }
     }
 }

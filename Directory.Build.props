@@ -1,6 +1,10 @@
 <Project>
   <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
-    <AvaloniaVersion>11.0.2</AvaloniaVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AvaloniaVersion>11.3.24</AvaloniaVersion>
+    <!-- Avalonia.ReactiveUI stopped at 11.3.9 in the 11.x line. -->
+    <AvaloniaReactiveUIVersion>11.3.9</AvaloniaReactiveUIVersion>
   </PropertyGroup>
 </Project>

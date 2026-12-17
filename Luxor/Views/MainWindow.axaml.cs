@@ -1,5 +1,4 @@
-﻿using System.Threading.Tasks;
-using Avalonia.Controls;
+using System.Threading.Tasks;
 using Avalonia.ReactiveUI;
 using Luxor.ViewModels;
 using ReactiveUI;
@@ -11,29 +10,12 @@ public partial class MainWindow : ReactiveWindow<MainViewModel>
     public MainWindow()
     {
         InitializeComponent();
-        this.WhenActivated(action =>
-    action(ViewModel!.ShowDialog.RegisterHandler(DoShowDialogAsync)));
-        this.WhenActivated(action =>
-    action(ViewModel!.ShowDashDialog.RegisterHandler(DoShowDialogAsync)));
-
+        this.WhenActivated(action => action(ViewModel!.ShowDialog.RegisterHandler(ShowSettingsAsync)));
     }
 
-    private async Task DoShowDialogAsync(InteractionContext<SettingsViewModel,
-                                        SettingsViewModel?> interaction)
+    private async Task ShowSettingsAsync(IInteractionContext<SettingsViewModel, SettingsViewModel?> interaction)
     {
-        var dialog = new Settings();
-        dialog.DataContext = interaction.Input;
-
-        var result = await dialog.ShowDialog<SettingsViewModel?>(this);
-        interaction.SetOutput(result);
-    } 
-    private async Task DoShowDialogAsync(InteractionContext<DashboardViewModel,
-                                        DashboardViewModel?> interaction)
-    {
-        var dialog = new Dashboard();
-        dialog.DataContext = interaction.Input;
-
-        var result = await dialog.ShowDialog<DashboardViewModel?>(this);
-        interaction.SetOutput(result);
+        var dialog = new Settings { DataContext = interaction.Input };
+        interaction.SetOutput(await dialog.ShowDialog<SettingsViewModel?>(this));
     }
 }
